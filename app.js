@@ -11,7 +11,13 @@ const categories = {
   collective: { label: "Cuti Bersama", icon: "calendar-plus" },
 };
 
-// Lampiran SKB 3 Menteri tentang Hari Libur Nasional dan Cuti Bersama Tahun 2026.
+const holidaySources = new Map([
+  [2026, "https://data-jdih.menpan.go.id/dokumen/2025skbmenpanrb005.pdf"],
+  [2027, "https://data-jdih.menpan.go.id/dokumen/2026skb002.pdf"],
+]);
+const holidayYears = new Intl.ListFormat("id-ID").format(Array.from(holidaySources.keys(), String));
+
+// Lampiran SKB 3 Menteri tentang Hari Libur Nasional dan Cuti Bersama Tahun 2026 dan 2027.
 const holidays = new Map([
   ["2026-01-01", { name: "Tahun Baru 2026 Masehi", category: "national" }],
   ["2026-01-16", { name: "Isra Mikraj Nabi Muhammad SAW", category: "national" }],
@@ -38,6 +44,32 @@ const holidays = new Map([
   ["2026-08-25", { name: "Maulid Nabi Muhammad SAW", category: "national" }],
   ["2026-12-24", { name: "Kelahiran Yesus Kristus", category: "collective" }],
   ["2026-12-25", { name: "Kelahiran Yesus Kristus", category: "national" }],
+  ["2027-01-01", { name: "Tahun Baru 2027 Masehi", category: "national" }],
+  ["2027-01-05", { name: "Isra Mikraj Nabi Muhammad SAW 1448 Hijriah", category: "national" }],
+  ["2027-02-05", { name: "Tahun Baru Imlek 2578 Kongzili", category: "collective" }],
+  ["2027-02-06", { name: "Tahun Baru Imlek 2578 Kongzili", category: "national" }],
+  ["2027-03-08", { name: "Hari Suci Nyepi (Tahun Baru Saka 1949)", category: "national" }],
+  ["2027-03-09", { name: "Idul Fitri 1448 Hijriah", category: "collective" }],
+  ["2027-03-10", { name: "Idul Fitri 1448 Hijriah", category: "national" }],
+  ["2027-03-11", { name: "Idul Fitri 1448 Hijriah", category: "national" }],
+  ["2027-03-12", { name: "Idul Fitri 1448 Hijriah", category: "collective" }],
+  ["2027-03-15", { name: "Idul Fitri 1448 Hijriah", category: "collective" }],
+  ["2027-03-25", { name: "Wafat Yesus Kristus", category: "collective" }],
+  ["2027-03-26", { name: "Wafat Yesus Kristus", category: "national" }],
+  ["2027-03-28", { name: "Kebangkitan Yesus Kristus (Paskah)", category: "national" }],
+  ["2027-05-01", { name: "Hari Buruh Internasional", category: "national" }],
+  ["2027-05-06", { name: "Kenaikan Yesus Kristus", category: "national" }],
+  ["2027-05-17", { name: "Idul Adha 1448 Hijriah", category: "national" }],
+  ["2027-05-18", { name: "Idul Adha 1448 Hijriah", category: "collective" }],
+  ["2027-05-19", { name: "Hari Raya Waisak 2571 BE", category: "collective" }],
+  ["2027-05-20", { name: "Hari Raya Waisak 2571 BE", category: "national" }],
+  ["2027-06-01", { name: "Hari Lahir Pancasila", category: "national" }],
+  ["2027-06-06", { name: "1 Muharam Tahun Baru Islam 1449 Hijriah", category: "national" }],
+  ["2027-08-15", { name: "Maulid Nabi Muhammad SAW", category: "national" }],
+  ["2027-08-17", { name: "Hari Kemerdekaan Republik Indonesia", category: "national" }],
+  ["2027-12-24", { name: "Kelahiran Yesus Kristus", category: "collective" }],
+  ["2027-12-25", { name: "Kelahiran Yesus Kristus", category: "national" }],
+  ["2027-12-26", { name: "Isra Mikraj Nabi Muhammad SAW 1449 Hijriah", category: "national" }],
 ]);
 
 const state = {
@@ -98,36 +130,44 @@ function todayKey() {
   return state.useExampleDate ? "2026-05-13" : dateKey(new Date());
 }
 
+function renderDateButton(date, today, desktopOnly) {
+  const key = dateKey(date);
+  const weekday = date.getDay();
+  const isInside = date.getMonth() === state.month;
+  const holiday = isInside ? holidays.get(key) : undefined;
+  const isToday = key === today;
+  const label = holiday
+    ? `${longDate.format(date)}, ${holiday.name}, ${categories[holiday.category].label}`
+    : longDate.format(date);
+  const classes = [
+    "date-button",
+    desktopOnly ? "desktop-date" : "",
+    isInside ? "" : "outside",
+    weekday === 0 ? "sunday" : "",
+    weekday === 6 ? "saturday" : "",
+    holiday?.category ?? "",
+    isToday ? "is-today" : "",
+  ].filter(Boolean).join(" ");
+
+  return `<button type="button" class="${classes}" data-date="${key}" aria-label="${label}"
+    aria-pressed="${key === state.selected}"${isToday ? ' aria-current="date"' : ""}>
+    <span class="date-number">${date.getDate()}</span>
+    <span class="date-dot" aria-hidden="true"></span>
+  </button>`;
+}
+
 function renderDates() {
-  const first = makeDate(state.year, state.month, 1);
-  const offset = (first.getDay() + 6) % 7;
-  const lastDay = makeDate(state.year, state.month + 1, 0).getDate();
-  const cellCount = Math.ceil((offset + lastDay) / 7) * 7;
+  const { year, month } = state;
+  const daysPerWeek = 7;
+  const cellCount = 6 * daysPerWeek;
+  const offset = makeDate(year, month, 1).getDay();
+  const lastDay = makeDate(year, month + 1, 0).getDate();
+  const mobileCellCount = Math.ceil((offset + lastDay) / daysPerWeek) * daysPerWeek;
   const today = todayKey();
 
-  dateGrid.innerHTML = Array.from({ length: cellCount }, (_, index) => {
-    const date = makeDate(state.year, state.month, index - offset + 1);
-    const key = dateKey(date);
-    const isInside = date.getMonth() === state.month;
-    const holiday = isInside ? holidays.get(key) : undefined;
-    const isToday = key === today;
-    const label = holiday
-      ? `${longDate.format(date)}, ${holiday.name}, ${categories[holiday.category].label}`
-      : longDate.format(date);
-    const classes = [
-      "date-button",
-      isInside ? "" : "outside",
-      date.getDay() === 0 ? "sunday" : "",
-      holiday?.category ?? "",
-      isToday ? "is-today" : "",
-    ].filter(Boolean).join(" ");
-
-    return `<button type="button" class="${classes}" data-date="${key}" aria-label="${label}"
-      aria-pressed="${key === state.selected}"${isToday ? ' aria-current="date"' : ""}>
-      <span class="date-number">${date.getDate()}</span>
-      ${holiday ? '<span class="date-dot" aria-hidden="true"></span>' : ""}
-    </button>`;
-  }).join("");
+  dateGrid.innerHTML = Array.from({ length: cellCount }, (_, index) =>
+    renderDateButton(makeDate(year, month, index - offset + 1), today, index >= mobileCellCount)
+  ).join("");
 }
 
 function renderCategoryFilters() {
@@ -173,8 +213,9 @@ function renderAgenda() {
 
   agendaCount.textContent = `${entries.length} hari`;
   agendaResults.hidden = entries.length === 0;
+  agendaResults.scrollTop = 0;
   agendaEmpty.hidden = entries.length > 0;
-  agendaEmpty.textContent = state.year === 2026
+  agendaEmpty.textContent = holidaySources.has(state.year)
     ? "Tidak ada libur untuk kategori ini di bulan yang dipilih."
     : `Data libur tahun ${state.year} belum tersedia.`;
 }
@@ -185,6 +226,7 @@ function searchText(value) {
 
 function renderList() {
   const query = searchText(searchInput.value);
+  const hasHolidayData = holidaySources.has(state.year);
   const entries = monthHolidays().filter(([key, holiday]) => {
     const [, month, day] = key.split("-");
     const searchable = searchText(`${holiday.name} ${categories[holiday.category].label} ${Number(day)} ${monthNames[Number(month) - 1]}`);
@@ -195,11 +237,12 @@ function renderList() {
   listCount.textContent = `${entries.length} hari`;
   listResults.innerHTML = entries.map(([key, holiday]) => holidayCard(key, holiday)).join("");
   listResults.hidden = entries.length === 0;
+  listResults.scrollTop = 0;
   emptyState.hidden = entries.length > 0;
-  emptyTitle.textContent = state.year === 2026 ? "Tidak Ada Hasil" : "Data Libur Belum Tersedia";
-  emptyDescription.textContent = state.year === 2026
+  emptyTitle.textContent = hasHolidayData ? "Tidak Ada Hasil" : "Data Libur Belum Tersedia";
+  emptyDescription.textContent = hasHolidayData
     ? query ? "Coba kata kunci atau bulan lain." : "Coba kategori atau bulan lain."
-    : "Data hari libur tersedia untuk tahun 2026.";
+    : `Data hari libur tersedia untuk tahun ${holidayYears}.`;
   resetSearch.hidden = searchInput.value === "";
 }
 
@@ -258,6 +301,7 @@ function showDetails(key) {
   document.querySelector("#detail-category").textContent = info.label;
   date.dateTime = key;
   date.textContent = longDate.format(makeDate(year, month - 1, day));
+  document.querySelector("#detail-source").href = holidaySources.get(year);
   detailDialog.showModal();
 }
 
@@ -304,6 +348,9 @@ dateGrid.addEventListener("click", (event) => {
   const key = button.dataset.date;
   const [year, month] = key.split("-").map(Number);
   setPeriod(year, month - 1, key);
+  if (getComputedStyle(agendaResults).overflowY === "auto" && agendaResults.scrollHeight > agendaResults.clientHeight) {
+    agendaResults.querySelector(".is-selected")?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }
   dateGrid.querySelector(`[data-date="${key}"]`).focus({ preventScroll: true });
 });
 

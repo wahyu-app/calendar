@@ -191,9 +191,9 @@ h1 {
   font-weight: 800;
 }
 
-.weekdays span:last-child { color: var(--red-ink); }
+.weekdays .sunday, .weekdays .saturday { color: var(--red-ink); }
 
-.date-grid { grid-auto-rows: 73px; row-gap: 5px; }
+.date-grid { row-gap: 5px; }
 
 .date-button {
   display: flex;
@@ -217,11 +217,12 @@ h1 {
   font-weight: 400;
 }
 
-.date-dot { width: 6px; height: 6px; border-radius: 50%; }
-.date-button.sunday .date-number { color: var(--red-ink); }
+.date-dot { display: none; width: 6px; height: 6px; border-radius: 50%; }
+.date-button.sunday .date-number, .date-button.saturday .date-number { color: var(--red-ink); }
 .date-button.outside .date-number { background: transparent; color: var(--muted); }
 .date-button.national .date-number { background: var(--red-soft); color: var(--red-ink); }
 .date-button.collective .date-number { background: var(--green-soft); color: var(--green-ink); }
+.date-button.national .date-dot, .date-button.collective .date-dot { display: block; }
 .date-button.national .date-dot, .legend-mark.national { background: var(--red); }
 .date-button.collective .date-dot, .legend-mark.collective { background: var(--green); }
 .date-button.is-today .date-number { box-shadow: inset 0 0 0 1.5px var(--ink); }
@@ -300,7 +301,7 @@ h1 {
   align-items: center;
   gap: 12px;
   width: 100%;
-  min-height: 75px;
+  min-height: 64px;
   padding: 8px 14px;
   border-radius: 17px;
   background: var(--white);
@@ -454,7 +455,7 @@ h1 {
 }
 
 .list-results, .empty-state { grid-area: results; }
-.list-results .holiday-card { min-height: 73px; gap: 14px; padding-inline: 18px; }
+.list-results .holiday-card { min-height: 62px; gap: 14px; padding-inline: 18px; }
 .list-results .holiday-name { font-size: 16px; }
 .list-results .date-badge { height: 32px; padding-inline: 12px; }
 
@@ -611,6 +612,85 @@ h1 {
   .legend { column-gap: 12px; }
 }
 
+@media (width > 760px) {
+  #workspace { overflow: clip; }
+  .calendar-page, .list-page { height: 100%; }
+
+  .calendar-page {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+
+  .calendar-layout { min-height: 0; align-items: stretch; }
+
+  .month-card {
+    display: grid;
+    grid-template-rows: auto auto minmax(0, 1fr) auto;
+    min-height: 0;
+  }
+
+  .date-grid { min-height: 0; grid-auto-rows: minmax(0, 1fr); }
+
+  .date-button {
+    --date-dot-size: 6px;
+    --date-dot-gap: 4px;
+    container-type: size;
+    justify-content: center;
+    padding-block: 2px;
+    gap: var(--date-dot-gap);
+  }
+
+  .date-number {
+    width: clamp(24px, calc(100cqh - var(--date-dot-size) - var(--date-dot-gap)), 44px);
+    flex: none;
+  }
+
+  .date-dot { display: block; width: var(--date-dot-size); height: var(--date-dot-size); flex: none; }
+
+  .agenda {
+    min-height: 0;
+    grid-template-rows: auto auto minmax(0, 1fr);
+    align-content: stretch;
+  }
+
+  #agenda-results, .agenda-empty { grid-row: 3; }
+  .agenda-empty, .empty-state { align-self: start; }
+  .list-page { grid-template-rows: auto auto auto minmax(0, 1fr); }
+
+  .holiday-results {
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    align-content: start;
+  }
+
+  .holiday-card:focus-visible { outline-offset: -3px; }
+}
+
+@media (width > 760px) and (height < 824px) {
+  .calendar-page { padding-top: 14px; }
+  .calendar-header { min-height: 52px; margin-bottom: 12px; }
+  .month-card { padding-block: 22px 30px; }
+  .month-toolbar { padding-bottom: 14px; margin-bottom: 10px; }
+  .weekdays { min-height: 30px; margin-bottom: 8px; }
+  .date-grid { row-gap: 3px; }
+  .legend { margin-top: 16px; padding-top: 13px; }
+  .agenda { gap: 9px; }
+  .list-page { padding-block: 18px; }
+  .list-page h1 { margin-bottom: 14px; }
+  .list-count { margin-block: 12px 7px; }
+}
+
+@media (width > 760px) and (height < 700px) {
+  .calendar-page { padding-top: 10px; }
+  .calendar-header { min-height: 48px; margin-bottom: 8px; }
+  .month-card { padding-block: 10px; }
+  .month-toolbar { padding-bottom: 5px; margin-bottom: 4px; }
+  .weekdays { min-height: 20px; margin-bottom: 3px; }
+  .date-button { --date-dot-size: 4px; --date-dot-gap: 2px; }
+  .legend { margin-top: 6px; padding-top: 6px; }
+}
+
 @media (max-width: 760px) {
   :root { --page-gutter: 18px; --footer-height: 76px; }
 
@@ -632,6 +712,7 @@ h1 {
   .weekdays { min-height: 29px; margin-bottom: 3px; }
   .date-grid { grid-auto-rows: 49px; row-gap: 1px; }
   .date-button { padding-top: 4px; gap: 2px; }
+  .date-grid .desktop-date { display: none; }
   .date-number { width: 36px; font-size: 13px; }
   .date-dot { width: 4px; height: 4px; }
 
