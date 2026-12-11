@@ -72,12 +72,12 @@ const holidays = new Map([
   ["2027-12-26", { name: "Isra Mikraj Nabi Muhammad SAW 1449 Hijriah", category: "national" }],
 ]);
 
+const initialDate = new Date();
 const state = {
-  year: 2026,
-  month: 4,
-  selected: "2026-05-14",
+  year: initialDate.getFullYear(),
+  month: initialDate.getMonth(),
+  selected: dateKey(initialDate),
   category: "all",
-  useExampleDate: true,
 };
 
 const workspace = document.querySelector("#workspace");
@@ -125,11 +125,6 @@ function dateKey(date) {
   return `${year}-${month}-${day}`;
 }
 
-function todayKey() {
-  // The initial scene mirrors the selected and outlined dates on the Pencil canvas.
-  return state.useExampleDate ? "2026-05-13" : dateKey(new Date());
-}
-
 function renderDateButton(date, today, desktopOnly) {
   const key = dateKey(date);
   const weekday = date.getDay();
@@ -163,7 +158,7 @@ function renderDates() {
   const offset = makeDate(year, month, 1).getDay();
   const lastDay = makeDate(year, month + 1, 0).getDate();
   const mobileCellCount = Math.ceil((offset + lastDay) / daysPerWeek) * daysPerWeek;
-  const today = todayKey();
+  const today = dateKey(new Date());
 
   dateGrid.innerHTML = Array.from({ length: cellCount }, (_, index) =>
     renderDateButton(makeDate(year, month, index - offset + 1), today, index >= mobileCellCount)
@@ -259,7 +254,6 @@ function setPeriod(year, month, selected = null) {
   state.year = year;
   state.month = month;
   state.selected = selected;
-  if (year !== 2026 || month !== 4) state.useExampleDate = false;
   renderPeriod();
 }
 
@@ -338,7 +332,6 @@ document.querySelectorAll("[data-month-step]").forEach((button) => {
 
 document.querySelector("#today-button").addEventListener("click", () => {
   const today = new Date();
-  state.useExampleDate = false;
   setPeriod(today.getFullYear(), today.getMonth(), dateKey(today));
 });
 

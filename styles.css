@@ -142,7 +142,7 @@ h1 {
 
 .calendar-layout {
   display: grid;
-  grid-template-columns: minmax(0, 850fr) minmax(0, 438fr);
+  grid-template-columns: minmax(0, 720fr) minmax(0, 438fr);
   align-items: start;
   gap: 24px;
 }
@@ -378,7 +378,7 @@ h1 {
     "count count count"
     "results results results";
   column-gap: 12px;
-  width: min(960px, calc(100% - 2 * var(--page-gutter)));
+  width: calc(100% - 2 * var(--page-gutter));
   margin-inline: auto;
   padding-block: 28px 24px;
 }
@@ -613,20 +613,34 @@ h1 {
 }
 
 @media (width > 760px) {
+  :root { --calendar-content-width: 1182px; }
+
   #workspace { overflow: clip; }
   .calendar-page, .list-page { height: 100%; }
 
   .calendar-page {
     display: grid;
     grid-template-rows: auto minmax(0, 1fr);
+    max-width: calc(var(--calendar-content-width) + 2 * var(--page-gutter));
+    margin-inline: auto;
+  }
+
+  .app-footer {
+    padding-inline: max(var(--page-gutter), calc((100% - var(--calendar-content-width)) / 2));
   }
 
   .calendar-layout { min-height: 0; align-items: stretch; }
 
   .month-card {
+    --date-column-width: 44px;
     display: grid;
     grid-template-rows: auto auto minmax(0, 1fr) auto;
     min-height: 0;
+  }
+
+  .weekdays, .date-grid {
+    grid-template-columns: repeat(7, var(--date-column-width));
+    justify-content: space-between;
   }
 
   .date-grid { min-height: 0; grid-auto-rows: minmax(0, 1fr); }
@@ -641,7 +655,7 @@ h1 {
   }
 
   .date-number {
-    width: clamp(24px, calc(100cqh - var(--date-dot-size) - var(--date-dot-gap)), 44px);
+    width: clamp(24px, calc(100cqh - var(--date-dot-size) - var(--date-dot-gap)), var(--date-column-width));
     flex: none;
   }
 
@@ -655,7 +669,10 @@ h1 {
 
   #agenda-results, .agenda-empty { grid-row: 3; }
   .agenda-empty, .empty-state { align-self: start; }
-  .list-page { grid-template-rows: auto auto auto minmax(0, 1fr); }
+  .list-page {
+    grid-template-rows: auto auto auto minmax(0, 1fr);
+    max-width: var(--calendar-content-width);
+  }
 
   .holiday-results {
     min-height: 0;
@@ -679,6 +696,10 @@ h1 {
   .list-page { padding-block: 18px; }
   .list-page h1 { margin-bottom: 14px; }
   .list-count { margin-block: 12px 7px; }
+}
+
+@media (width > 760px) and (height < 740px) {
+  .month-card { --date-column-width: 36px; }
 }
 
 @media (width > 760px) and (height < 700px) {
