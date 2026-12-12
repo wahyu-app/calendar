@@ -266,7 +266,6 @@ h1 {
   letter-spacing: -.65px;
 }
 
-.all-holidays { display: none; }
 .result-count { color: var(--muted); }
 .agenda-heading .result-count { padding: 5px 9px; font-size: 12px; font-weight: 800; }
 
@@ -602,7 +601,7 @@ h1 {
   .circle-button:hover, .month-options button:hover { box-shadow: inset 0 0 0 1px var(--border); }
   .date-button:hover .date-number { outline: 1px solid var(--muted); }
   .holiday-card:hover { box-shadow: inset 0 0 0 1px var(--border); }
-  .all-holidays:hover, .source-link:hover { text-decoration: underline; }
+  .source-link:hover { text-decoration: underline; }
 }
 
 @media (max-width: 1000px) {
@@ -612,7 +611,7 @@ h1 {
   .legend { column-gap: 12px; }
 }
 
-@media (width > 760px) {
+@media (width > 1100px), (width > 760px) and (height >= 480px) and (orientation: landscape) {
   :root { --calendar-content-width: 1182px; }
 
   #workspace { overflow: clip; }
@@ -636,6 +635,7 @@ h1 {
     display: grid;
     grid-template-rows: auto auto minmax(0, 1fr) auto;
     min-height: 0;
+    max-height: 630px;
   }
 
   .weekdays, .date-grid {
@@ -682,37 +682,48 @@ h1 {
   }
 
   .holiday-card:focus-visible { outline-offset: -3px; }
+
+  @media (height < 824px) {
+    .calendar-page { padding-top: 14px; }
+    .calendar-header { min-height: 52px; margin-bottom: 12px; }
+    .month-card { padding-block: 22px 30px; }
+    .month-toolbar { padding-bottom: 14px; margin-bottom: 10px; }
+    .weekdays { min-height: 30px; margin-bottom: 8px; }
+    .date-grid { row-gap: 3px; }
+    .legend { margin-top: 16px; padding-top: 13px; }
+    .agenda { gap: 9px; }
+    .list-page { padding-block: 18px; }
+    .list-page h1 { margin-bottom: 14px; }
+    .list-count { margin-block: 12px 7px; }
+  }
+
+  @media (height < 740px) {
+    .month-card { --date-column-width: 36px; }
+  }
+
+  @media (height < 700px) {
+    .calendar-page { padding-top: 10px; }
+    .calendar-header { min-height: 48px; margin-bottom: 8px; }
+    .month-card { padding-block: 10px; }
+    .month-toolbar { padding-bottom: 5px; margin-bottom: 4px; }
+    .weekdays { min-height: 20px; margin-bottom: 3px; }
+    .date-button { --date-dot-size: 4px; --date-dot-gap: 2px; }
+    .legend { margin-top: 6px; padding-top: 6px; }
+  }
+
+  @media (height < 480px) {
+    #workspace { overflow: auto; }
+    .calendar-page, .list-page { height: auto; }
+    .calendar-layout { align-items: start; }
+    .date-grid { grid-auto-rows: 44px; }
+    .holiday-results { overflow: visible; }
+    .empty-state { padding-block: 20px; }
+  }
 }
 
-@media (width > 760px) and (height < 824px) {
-  .calendar-page { padding-top: 14px; }
-  .calendar-header { min-height: 52px; margin-bottom: 12px; }
-  .month-card { padding-block: 22px 30px; }
-  .month-toolbar { padding-bottom: 14px; margin-bottom: 10px; }
-  .weekdays { min-height: 30px; margin-bottom: 8px; }
-  .date-grid { row-gap: 3px; }
-  .legend { margin-top: 16px; padding-top: 13px; }
-  .agenda { gap: 9px; }
-  .list-page { padding-block: 18px; }
-  .list-page h1 { margin-bottom: 14px; }
-  .list-count { margin-block: 12px 7px; }
-}
-
-@media (width > 760px) and (height < 740px) {
-  .month-card { --date-column-width: 36px; }
-}
-
-@media (width > 760px) and (height < 700px) {
-  .calendar-page { padding-top: 10px; }
-  .calendar-header { min-height: 48px; margin-bottom: 8px; }
-  .month-card { padding-block: 10px; }
-  .month-toolbar { padding-bottom: 5px; margin-bottom: 4px; }
-  .weekdays { min-height: 20px; margin-bottom: 3px; }
-  .date-button { --date-dot-size: 4px; --date-dot-gap: 2px; }
-  .legend { margin-top: 6px; padding-top: 6px; }
-}
-
-@media (max-width: 760px) {
+@media (width <= 760px),
+  (width <= 1100px) and (orientation: portrait),
+  (width <= 1100px) and (height < 480px) {
   :root { --page-gutter: 18px; --footer-height: 76px; }
 
   h1 { font-size: 36px; line-height: 44px; }
@@ -749,20 +760,7 @@ h1 {
   .legend-mark.today, .legend-mark.selected { width: 7px; height: 7px; }
   .agenda { padding-top: 0; gap: 8px; }
   .agenda-heading h2 { font-size: 21px; line-height: 25px; letter-spacing: -.6px; }
-  .agenda-heading .result-count, .agenda .category-filter { display: none; }
-
-  .all-holidays {
-    display: inline-flex;
-    flex: none;
-    align-items: center;
-    gap: 4px;
-    font-size: 12px;
-    font-weight: 800;
-  }
-
-  .all-holidays .icon { width: 13px; height: 13px; }
   .holiday-results { gap: 8px; }
-  .desktop-holiday { display: none; }
   .holiday-card, .list-results .holiday-card { min-height: 58px; gap: 10px; padding-inline: 12px; }
   .list-results .holiday-card { min-height: 62px; }
   .holiday-icon { width: 34px; height: 34px; }
@@ -795,6 +793,31 @@ h1 {
   .modal { --dialog-gap: 16px; --dialog-padding: 20px; }
   .dialog-header h2 { font-size: 20px; line-height: 24px; }
   .detail-event h3 { font-size: 18px; line-height: 22px; }
+
+  @media (width > 760px) {
+    :root {
+      --page-gutter: 24px;
+      --stacked-content-width: 680px;
+    }
+
+    .calendar-page {
+      width: min(var(--stacked-content-width), calc(100% - 2 * var(--page-gutter)));
+      margin-inline: auto;
+      padding-inline: 0;
+    }
+
+    .list-page { max-width: var(--stacked-content-width); }
+    .app-footer {
+      padding-inline: max(var(--page-gutter), calc((100% - var(--stacked-content-width)) / 2));
+    }
+  }
+}
+
+@media (760px < width <= 1100px) and (orientation: portrait) {
+  .month-card { padding-inline: 20px; }
+  .date-grid { grid-auto-rows: 56px; }
+  .date-number { width: 44px; font-size: 15px; }
+  .holiday-card, .list-results .holiday-card { min-height: 64px; }
 }
 
 @media (max-width: 360px) {
@@ -803,4 +826,8 @@ h1 {
   .legend li { gap: 4px; }
   .category-filter button { font-size: 11px; }
   .agenda-heading h2 { font-size: 19px; }
+}
+
+@media (width < 320px) {
+  .calendar-header { flex-wrap: wrap; }
 }

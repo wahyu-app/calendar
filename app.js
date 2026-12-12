@@ -177,12 +177,12 @@ function monthHolidays() {
     (state.category === "all" || holiday.category === state.category));
 }
 
-function holidayCard(key, holiday, { selected = false, preview = true } = {}) {
+function holidayCard(key, holiday, { selected = false } = {}) {
   const [, month, day] = key.split("-");
   const shortDate = `${day} ${shortMonths[Number(month) - 1]}`;
   const category = categories[holiday.category];
 
-  return `<li${preview ? "" : ' class="desktop-holiday"'}>
+  return `<li>
     <button type="button" class="holiday-card ${holiday.category}${selected ? " is-selected" : ""}"
       data-holiday="${key}" aria-haspopup="dialog" aria-controls="detail-dialog">
       <span class="holiday-icon">${icon(category.icon)}</span>
@@ -197,13 +197,9 @@ function holidayCard(key, holiday, { selected = false, preview = true } = {}) {
 
 function renderAgenda() {
   const entries = monthHolidays();
-  const selectedIndex = entries.findIndex(([key]) => key === state.selected);
 
-  agendaResults.innerHTML = entries.map(([key, holiday], index) =>
-    holidayCard(key, holiday, {
-      selected: key === state.selected,
-      preview: index < 2 || index === Math.max(2, selectedIndex),
-    })
+  agendaResults.innerHTML = entries.map(([key, holiday]) =>
+    holidayCard(key, holiday, { selected: key === state.selected })
   ).join("");
 
   agendaCount.textContent = `${entries.length} hari`;
