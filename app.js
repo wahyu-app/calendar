@@ -279,7 +279,12 @@ function renderMonthPicker() {
   ).join("");
 }
 
-function showDetails(key) {
+function openDialog(dialog, event) {
+  dialog.toggleAttribute("data-opened-with-pointer", event.detail > 0);
+  dialog.showModal();
+}
+
+function showDetails(key, event) {
   const holiday = holidays.get(key);
   const info = categories[holiday.category];
   const [year, month, day] = key.split("-").map(Number);
@@ -292,7 +297,7 @@ function showDetails(key) {
   date.dateTime = key;
   date.textContent = longDate.format(makeDate(year, month - 1, day));
   document.querySelector("#detail-source").href = holidaySources.get(year);
-  detailDialog.showModal();
+  openDialog(detailDialog, event);
 }
 
 document.querySelectorAll("[data-category-filter]").forEach((group) => {
@@ -340,21 +345,29 @@ dateGrid.addEventListener("click", (event) => {
   if (getComputedStyle(agendaResults).overflowY === "auto" && agendaResults.scrollHeight > agendaResults.clientHeight) {
     agendaResults.querySelector(".is-selected")?.scrollIntoView({ block: "nearest", inline: "nearest" });
   }
-  dateGrid.querySelector(`[data-date="${key}"]`).focus({ preventScroll: true });
+
+  const selectedButton = dateGrid.querySelector(`[data-date="${key}"]`);
+  if (event.detail > 0) {
+    selectedButton.setAttribute("data-selected-with-pointer", "");
+    const restoreFocusOutline = () => selectedButton.removeAttribute("data-selected-with-pointer");
+    selectedButton.addEventListener("blur", restoreFocusOutline, { once: true });
+    selectedButton.addEventListener("keydown", restoreFocusOutline, { once: true });
+  }
+  selectedButton.focus({ preventScroll: true });
 });
 
 for (const list of [agendaResults, listResults]) {
   list.addEventListener("click", (event) => {
     const button = event.target.closest("[data-holiday]");
-    if (button) showDetails(button.dataset.holiday);
+    if (button) showDetails(button.dataset.holiday, event);
   });
 }
 
 document.querySelectorAll("[data-month-trigger]").forEach((button) => {
-  button.addEventListener("click", () => {
+  button.addEventListener("click", (event) => {
     pickerYear = state.year;
     renderMonthPicker();
-    monthDialog.showModal();
+    openDialog(monthDialog, event);
   });
 });
 
@@ -374,7 +387,11 @@ monthOptions.addEventListener("click", (event) => {
 });
 
 for (const dialog of [monthDialog, detailDialog]) {
-  dialog.querySelector("[data-close-dialog]").addEventListener("click", () => dialog.close());
+  const closeButton = dialog.querySelector("[data-close-dialog]");
+  const restoreFocusOutline = () => dialog.removeAttribute("data-opened-with-pointer");
+  closeButton.addEventListener("click", () => dialog.close());
+  closeButton.addEventListener("blur", restoreFocusOutline);
+  closeButton.addEventListener("keydown", restoreFocusOutline);
 
   let pressedBackdrop = false;
   dialog.addEventListener("pointerdown", (event) => {
