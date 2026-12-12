@@ -59,6 +59,11 @@ a, button { -webkit-tap-highlight-color: transparent; }
 h1, h2, h3, p, ul { margin: 0; }
 ul { padding: 0; list-style: none; }
 
+@media (hover: none) and (pointer: coarse) {
+  #calendar-title:focus,
+  #list-title:focus { outline: none; }
+}
+
 .icon-library {
   position: absolute;
   width: 0;
