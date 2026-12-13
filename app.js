@@ -97,6 +97,7 @@ const clearSearch = document.querySelector(".clear-search");
 const agendaResults = document.querySelector("#agenda-results");
 const agendaEmpty = document.querySelector("#agenda-empty");
 const agendaCount = document.querySelector("#agenda-count");
+const listPeriod = document.querySelector("#list-period");
 const listResults = document.querySelector("#list-results");
 const listCount = document.querySelector("#list-count");
 const emptyState = document.querySelector("#empty-state");
@@ -104,12 +105,15 @@ const emptyTitle = document.querySelector("#empty-title");
 const emptyDescription = document.querySelector("#empty-description");
 const resetSearch = document.querySelector(".reset-search");
 const monthDialog = document.querySelector("#month-dialog");
+const monthDialogTitle = document.querySelector("#month-dialog-title");
 const monthOptions = document.querySelector("#month-options");
 const pickerYearLabel = document.querySelector("#picker-year");
 const detailDialog = document.querySelector("#detail-dialog");
 const longDate = new Intl.DateTimeFormat("id-ID", { dateStyle: "full" });
 
 let pickerYear = state.year;
+let pickerFromList = false;
+let listYear = null;
 let focusSearchOnRouteChange = false;
 
 function icon(name) {
@@ -218,8 +222,9 @@ function renderCategoryFilters() {
   });
 }
 
-function monthHolidays() {
-  const prefix = dateKey(makeDate(state.year, state.month, 1)).slice(0, 7);
+function holidaysForPeriod(year, month) {
+  const yearPrefix = `${String(year).padStart(4, "0")}-`;
+  const prefix = month === null ? yearPrefix : `${yearPrefix}${String(month + 1).padStart(2, "0")}-`;
   return [...holidays].filter(([key, holiday]) => key.startsWith(prefix) &&
     (state.category === "all" || holiday.category === state.category));
 }
@@ -243,7 +248,7 @@ function holidayCard(key, holiday, { selected = false } = {}) {
 }
 
 function renderAgenda() {
-  const entries = monthHolidays();
+  const entries = holidaysForPeriod(state.year, state.month);
 
   agendaResults.innerHTML = entries.map(([key, holiday]) =>
     holidayCard(key, holiday, { selected: key === state.selected })
@@ -262,24 +267,44 @@ function searchText(value) {
   return value.toLocaleLowerCase("id-ID").replace(/\s+/g, " ").trim();
 }
 
+function yearHolidayGroups(entries) {
+  const monthCards = monthNames.map(() => []);
+  const sortedEntries = [...entries].sort(([first], [second]) => first.localeCompare(second));
+  for (const [key, holiday] of sortedEntries) {
+    const [, month] = key.split("-");
+    monthCards[Number(month) - 1].push(holidayCard(key, holiday));
+  }
+
+  return monthCards.map((cards, month) => cards.length ? `<li class="holiday-month">
+    <h2 class="holiday-month-heading" id="holiday-month-${month}">${monthNames[month]}</h2>
+    <ul class="holiday-month-results" aria-labelledby="holiday-month-${month}">${cards.join("")}</ul>
+  </li>` : "").join("");
+}
+
 function renderList() {
   const query = searchText(searchInput.value);
-  const hasHolidayData = holidaySources.has(state.year);
-  const entries = monthHolidays().filter(([key, holiday]) => {
-    const [, month, day] = key.split("-");
-    const searchable = searchText(`${holiday.name} ${categories[holiday.category].label} ${Number(day)} ${monthNames[Number(month) - 1]}`);
-    return query.split(" ").every((word) => searchable.includes(word));
+  const words = query.split(" ");
+  const year = listYear ?? state.year;
+  const month = listYear === null && query === "" ? state.month : null;
+  const period = month === null ? "tahun" : "bulan";
+  const hasHolidayData = holidaySources.has(year);
+  const entries = holidaysForPeriod(year, month).filter(([key, holiday]) => {
+    const [, holidayMonth, day] = key.split("-");
+    const searchable = searchText(`${holiday.name} ${categories[holiday.category].label} ${Number(day)} ${monthNames[Number(holidayMonth) - 1]}`);
+    return words.every((word) => searchable.includes(word));
   });
 
+  listPeriod.textContent = month === null ? `Tahun ${year}` : `${monthNames[month]} ${year}`;
   clearSearch.hidden = searchInput.value === "";
   listCount.textContent = `${entries.length} hari`;
-  listResults.innerHTML = entries.map(([key, holiday]) => holidayCard(key, holiday)).join("");
+  listResults.innerHTML = month === null ? yearHolidayGroups(entries)
+    : entries.map(([key, holiday]) => holidayCard(key, holiday)).join("");
   listResults.hidden = entries.length === 0;
   listResults.scrollTop = 0;
   emptyState.hidden = entries.length > 0;
   emptyTitle.textContent = hasHolidayData ? "Tidak Ada Hasil" : "Data Libur Belum Tersedia";
   emptyDescription.textContent = hasHolidayData
-    ? query ? "Coba kata kunci atau bulan lain." : "Coba kategori atau bulan lain."
+    ? `Coba ${query ? "kata kunci" : "kategori"} atau ${period} lain.`
     : `Data hari libur tersedia untuk tahun ${holidayYears}.`;
   resetSearch.hidden = searchInput.value === "";
 }
@@ -320,10 +345,13 @@ function renderRoute(focus = false) {
 }
 
 function renderMonthPicker() {
-  pickerYearLabel.textContent = pickerYear;
+  const yearly = pickerFromList && listYear !== null;
+  pickerYearLabel.innerHTML = pickerFromList ? `<button class="year-option" type="button" data-pick-year
+    aria-label="Tampilkan libur tahun ${pickerYear}" aria-pressed="${listYear === pickerYear}">${pickerYear}</button>`
+    : String(pickerYear);
   monthOptions.innerHTML = shortMonths.map((month, index) =>
     `<button type="button" data-pick-month="${index}" aria-label="${monthNames[index]}"
-      aria-pressed="${pickerYear === state.year && index === state.month}">${month}</button>`
+      aria-pressed="${!yearly && pickerYear === state.year && index === state.month}">${month}</button>`
   ).join("");
 }
 
@@ -360,7 +388,7 @@ document.querySelectorAll("[data-category-filter]").forEach((group) => {
     const selectedHoliday = holidays.get(state.selected);
     if (selectedHoliday && state.category !== "all" && selectedHoliday.category !== state.category) {
       const selectedDay = Number(state.selected.slice(-2));
-      const candidates = monthHolidays().map(([key]) => key);
+      const candidates = holidaysForPeriod(state.year, state.month).map(([key]) => key);
       const distance = (key) => Math.abs(Number(key.slice(-2)) - selectedDay);
       candidates.sort((first, second) => distance(first) - distance(second));
       state.selected = candidates[0] ?? state.selected;
@@ -426,7 +454,11 @@ for (const list of [agendaResults, listResults]) {
 
 document.querySelectorAll("[data-month-trigger]").forEach((button) => {
   button.addEventListener("click", (event) => {
-    pickerYear = state.year;
+    pickerFromList = listPage.contains(button);
+    pickerYear = pickerFromList ? listYear ?? state.year : state.year;
+    const title = pickerFromList ? "Pilih Periode" : "Pilih Bulan";
+    monthDialogTitle.textContent = title;
+    monthOptions.setAttribute("aria-label", title);
     renderMonthPicker();
     openDialog(monthDialog, event);
   });
@@ -439,11 +471,20 @@ monthDialog.querySelectorAll("[data-year-step]").forEach((button) => {
   });
 });
 
-monthOptions.addEventListener("click", (event) => {
-  const button = event.target.closest("[data-pick-month]");
+monthDialog.addEventListener("click", (event) => {
+  const button = event.target.closest("[data-pick-year], [data-pick-month]");
   if (!button) return;
-  const month = Number(button.dataset.pickMonth);
-  if (pickerYear !== state.year || month !== state.month) setPeriod(pickerYear, month);
+
+  if (button.hasAttribute("data-pick-year")) {
+    listYear = pickerYear;
+    renderList();
+  } else {
+    const returnToMonth = pickerFromList && listYear !== null;
+    if (returnToMonth) listYear = null;
+    const month = Number(button.dataset.pickMonth);
+    if (pickerYear !== state.year || month !== state.month) setPeriod(pickerYear, month);
+    else if (returnToMonth) renderList();
+  }
   monthDialog.close();
 });
 

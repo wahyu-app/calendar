@@ -303,8 +303,8 @@ h1 {
   font-weight: 400;
 }
 
-.holiday-results { display: grid; gap: 9px; min-width: 0; }
-.holiday-results > li { min-width: 0; }
+.holiday-results, .holiday-month-results { display: grid; gap: 9px; min-width: 0; }
+.holiday-results > li, .holiday-month-results > li { min-width: 0; }
 
 .holiday-card {
   display: flex;
@@ -517,6 +517,16 @@ h1 {
 .list-results .holiday-name { font-size: 16px; }
 .list-results .date-badge { height: 32px; padding-inline: 12px; }
 
+.holiday-month + .holiday-month { margin-top: 8px; }
+.holiday-month-heading {
+  margin-bottom: 8px;
+  padding-inline: 2px;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+}
+
 .empty-state {
   display: grid;
   justify-items: center;
@@ -611,15 +621,17 @@ h1 {
 
 .year-toolbar { font-size: 16px; font-weight: 400; }
 .month-options { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
-.month-options button {
+.month-options button, .year-option {
   height: var(--touch);
   border-radius: var(--radius-pill);
   background: var(--surface);
-  font-size: 13px;
   font-weight: 400;
 }
 
-.month-options button[aria-pressed="true"] {
+.month-options button { font-size: 13px; }
+.year-option { padding-inline: 14px; }
+
+.month-options button[aria-pressed="true"], .year-option[aria-pressed="true"] {
   background: var(--ink);
   color: var(--white);
   font-weight: 400;
@@ -657,7 +669,7 @@ h1 {
 .source-link .icon { width: 14px; height: 14px; }
 
 @media (hover: hover) {
-  .circle-button:hover, .month-options button:hover { box-shadow: inset 0 0 0 1px var(--border); }
+  .circle-button:hover, .month-options button:hover, .year-option:hover { box-shadow: inset 0 0 0 1px var(--border); }
   .date-button:hover .date-number { outline: 1px solid var(--muted); }
   .holiday-card:hover { box-shadow: inset 0 0 0 1px var(--border); }
   .source-link:hover { text-decoration: underline; }
@@ -819,7 +831,7 @@ h1 {
   .legend-mark.today, .legend-mark.selected { width: 7px; height: 7px; }
   .agenda { padding-top: 0; gap: 8px; }
   .agenda-heading h2 { font-size: 21px; line-height: 25px; letter-spacing: -.6px; }
-  .holiday-results { gap: 8px; }
+  .holiday-results, .holiday-month-results { gap: 8px; }
   .holiday-card, .list-results .holiday-card { min-height: 58px; gap: 10px; padding-inline: 12px; }
   .list-results .holiday-card { min-height: 62px; }
   .holiday-icon { width: 34px; height: 34px; }
