@@ -86,6 +86,11 @@ const listPage = document.querySelector("#list-page");
 const calendarTitle = document.querySelector("#calendar-title");
 const listTitle = document.querySelector("#list-title");
 const dateGrid = document.querySelector("#date-grid");
+const dateTooltip = document.querySelector("#date-tooltip");
+const dateTooltipIcon = document.querySelector("#date-tooltip-icon");
+const dateTooltipName = document.querySelector("#date-tooltip-name");
+const dateTooltipCategory = document.querySelector("#date-tooltip-category");
+const dateTooltipDate = document.querySelector("#date-tooltip-date");
 const searchInput = document.querySelector("#holiday-search");
 const searchShortcut = document.querySelector("#search-shortcut");
 const clearSearch = document.querySelector(".clear-search");
@@ -152,6 +157,7 @@ function renderDateButton(date, today, desktopOnly) {
 }
 
 function renderDates() {
+  dateTooltip.hidden = true;
   const { year, month } = state;
   const daysPerWeek = 7;
   const cellCount = 6 * daysPerWeek;
@@ -163,6 +169,47 @@ function renderDates() {
   dateGrid.innerHTML = Array.from({ length: cellCount }, (_, index) =>
     renderDateButton(makeDate(year, month, index - offset + 1), today, index >= mobileCellCount)
   ).join("");
+}
+
+function positionDateTooltip() {
+  if (dateTooltip.hidden) return;
+
+  const selectedButton = dateGrid.querySelector('[aria-pressed="true"]');
+  const marker = selectedButton.querySelector(".date-dot").getBoundingClientRect();
+  const number = selectedButton.querySelector(".date-number").getBoundingClientRect();
+  const grid = dateGrid.getBoundingClientRect();
+  const panel = dateTooltip.offsetParent.getBoundingClientRect();
+  const visible = workspace.getBoundingClientRect();
+
+  dateTooltip.style.maxWidth = `${grid.width}px`;
+  const { width, height } = dateTooltip.getBoundingClientRect();
+  const center = marker.left + marker.width / 2;
+  const left = Math.min(Math.max(center - width / 2, grid.left), grid.right - width);
+  const arrow = Math.min(Math.max(center - left, 16), width - 16);
+  const below = marker.bottom + 9;
+  const above = number.top - height - 9;
+  const opensAbove = below + height > visible.bottom && above >= visible.top;
+
+  dateTooltip.style.left = `${left - panel.left}px`;
+  dateTooltip.style.top = `${(opensAbove ? above : below) - panel.top}px`;
+  dateTooltip.style.setProperty("--tooltip-arrow-x", `${arrow}px`);
+  dateTooltip.classList.toggle("is-above", opensAbove);
+}
+
+function showDateTooltip(key) {
+  const holiday = holidays.get(key);
+  if (!holiday) return;
+
+  const category = categories[holiday.category];
+  const [, month, day] = key.split("-");
+  dateTooltip.className = `date-tooltip ${holiday.category}`;
+  dateTooltipIcon.innerHTML = icon(category.icon);
+  dateTooltipName.textContent = holiday.name;
+  dateTooltipCategory.textContent = category.label;
+  dateTooltipDate.dateTime = key;
+  dateTooltipDate.textContent = `${day} ${shortMonths[Number(month) - 1]}`;
+  dateTooltip.hidden = false;
+  positionDateTooltip();
 }
 
 function renderCategoryFilters() {
@@ -254,6 +301,7 @@ function setPeriod(year, month, selected = null) {
 }
 
 function renderRoute(focus = false) {
+  dateTooltip.hidden = true;
   const inList = location.hash === "#daftar-libur";
   calendarPage.hidden = inList;
   listPage.hidden = !inList;
@@ -354,7 +402,20 @@ dateGrid.addEventListener("click", (event) => {
     selectedButton.addEventListener("keydown", restoreFocusOutline, { once: true });
   }
   selectedButton.focus({ preventScroll: true });
+  showDateTooltip(key);
 });
+
+document.addEventListener("click", (event) => {
+  const path = event.composedPath();
+  if (!path.includes(dateGrid) && !path.includes(dateTooltip)) dateTooltip.hidden = true;
+});
+
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") dateTooltip.hidden = true;
+});
+
+workspace.addEventListener("scroll", positionDateTooltip, { passive: true });
+window.addEventListener("resize", positionDateTooltip);
 
 for (const list of [agendaResults, listResults]) {
   list.addEventListener("click", (event) => {

@@ -155,6 +155,7 @@ h1 {
 }
 
 .month-card {
+  position: relative;
   min-width: 0;
   padding: 26px 26px 40px;
   border-radius: var(--radius-card);
@@ -317,12 +318,12 @@ h1 {
   text-align: left;
 }
 
-.holiday-card.national, .detail-event.national {
+.holiday-card.national, .detail-event.national, .date-tooltip.national {
   --event-fill: var(--red-soft);
   --event-ink: var(--red-ink);
 }
 
-.holiday-card.collective, .detail-event.collective {
+.holiday-card.collective, .detail-event.collective, .date-tooltip.collective {
   --event-fill: var(--green-soft);
   --event-ink: var(--green-ink);
 }
@@ -368,6 +369,54 @@ h1 {
   font-weight: 600;
   white-space: nowrap;
 }
+
+.date-tooltip {
+  position: absolute;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  width: 284px;
+  min-height: 58px;
+  gap: 9px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--white);
+  box-shadow: 0 3px 8px #00000014;
+}
+
+.date-tooltip::before, .date-tooltip::after {
+  content: "";
+  position: absolute;
+  bottom: 100%;
+  left: var(--tooltip-arrow-x);
+  width: 12px;
+  height: 8px;
+  transform: translateX(-50%);
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+  background: var(--border);
+}
+
+.date-tooltip::after {
+  bottom: calc(100% - 1px);
+  width: 10px;
+  height: 7px;
+  background: var(--white);
+}
+
+.date-tooltip.is-above::before, .date-tooltip.is-above::after {
+  top: 100%;
+  bottom: auto;
+  transform: translateX(-50%) rotate(180deg);
+}
+
+.date-tooltip.is-above::after { top: calc(100% - 1px); }
+
+.date-tooltip .holiday-icon { width: 34px; height: 34px; }
+.date-tooltip .holiday-info { gap: 4px; }
+.date-tooltip .holiday-name { font-size: 13px; font-weight: 650; line-height: 1.2; }
+.date-tooltip .holiday-category { font-size: 11px; line-height: 1.2; }
+.date-tooltip .date-badge { height: 28px; padding-inline: 9px; font-size: 11px; font-weight: 650; }
 
 .agenda-empty {
   padding: 24px 16px;
