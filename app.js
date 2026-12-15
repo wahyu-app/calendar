@@ -412,24 +412,42 @@ document.querySelector("#today-button").addEventListener("click", () => {
   setPeriod(today.getFullYear(), today.getMonth(), dateKey(today));
 });
 
+function focusDateButton(button, fromPointer) {
+  if (fromPointer) {
+    if (!button.hasAttribute("data-selected-with-pointer")) {
+      button.setAttribute("data-selected-with-pointer", "");
+      const restoreFocusOutline = () => {
+        button.removeAttribute("data-selected-with-pointer");
+        button.removeEventListener("blur", restoreFocusOutline);
+        button.removeEventListener("keydown", restoreFocusOutline);
+      };
+      button.addEventListener("blur", restoreFocusOutline);
+      button.addEventListener("keydown", restoreFocusOutline);
+    }
+  } else {
+    button.removeAttribute("data-selected-with-pointer");
+  }
+  button.focus({ preventScroll: true });
+}
+
 dateGrid.addEventListener("click", (event) => {
   const button = event.target.closest("[data-date]");
   if (!button) return;
   const key = button.dataset.date;
+  const fromPointer = event.detail > 0;
+  if (!dateTooltip.hidden && state.selected === key) {
+    dateTooltip.hidden = true;
+    focusDateButton(button, fromPointer);
+    return;
+  }
+
   const [year, month] = key.split("-").map(Number);
   setPeriod(year, month - 1, key);
   if (getComputedStyle(agendaResults).overflowY === "auto" && agendaResults.scrollHeight > agendaResults.clientHeight) {
     agendaResults.querySelector(".is-selected")?.scrollIntoView({ block: "nearest", inline: "nearest" });
   }
 
-  const selectedButton = dateGrid.querySelector(`[data-date="${key}"]`);
-  if (event.detail > 0) {
-    selectedButton.setAttribute("data-selected-with-pointer", "");
-    const restoreFocusOutline = () => selectedButton.removeAttribute("data-selected-with-pointer");
-    selectedButton.addEventListener("blur", restoreFocusOutline, { once: true });
-    selectedButton.addEventListener("keydown", restoreFocusOutline, { once: true });
-  }
-  selectedButton.focus({ preventScroll: true });
+  focusDateButton(dateGrid.querySelector(`[data-date="${key}"]`), fromPointer);
   showDateTooltip(key);
 });
 
