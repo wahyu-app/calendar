@@ -485,6 +485,10 @@ h1 {
   font-weight: 400;
 }
 
+@media (any-pointer: coarse) {
+  .search-box input { font-size: 16px; }
+}
+
 .search-box input::placeholder { color: var(--muted); opacity: 1; font-weight: 500; }
 .search-box input::-webkit-search-cancel-button { display: none; }
 
