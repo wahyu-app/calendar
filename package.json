@@ -1,0 +1,13 @@
+{
+  "name": "calendar",
+  "version": "1.0.0",
+  "description": "Indonesian Calendar Application",
+  "private": true,
+  "scripts": {
+    "build": "echo 'No build step required for static site'",
+    "test": "echo 'No tests defined'"
+  },
+  "dependencies": {
+    "@vercel/analytics": "^1.4.1"
+  }
+}
