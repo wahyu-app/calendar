@@ -28,7 +28,7 @@
   --page-gutter: 32px;
 }
 
-* { box-sizing: border-box; }
+* { box-sizing: border-box; touch-action: manipulation; }
 
 [hidden] { display: none !important; }
 
