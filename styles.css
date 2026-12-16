@@ -149,7 +149,7 @@ h1 {
 
 .calendar-layout {
   display: grid;
-  grid-template-columns: minmax(0, 720fr) minmax(0, 438fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: start;
   gap: 24px;
 }
@@ -680,7 +680,7 @@ h1 {
 }
 
 @media (max-width: 1000px) {
-  .calendar-layout { grid-template-columns: minmax(0, 1fr) minmax(273px, 44%); gap: 18px; }
+  .calendar-layout { gap: 18px; }
   .month-card { padding-inline: 18px; }
   .category-filter button { font-size: clamp(11px, 1.3vw, 13px); }
   .legend { column-gap: 12px; }
@@ -703,18 +703,17 @@ h1 {
     padding-inline: max(var(--page-gutter), calc((100% - var(--calendar-content-width)) / 2));
   }
 
-  .calendar-layout { min-height: 0; align-items: stretch; }
+  .calendar-layout { min-height: 0; max-height: 630px; align-items: stretch; }
 
   .month-card {
     --date-column-width: 44px;
     display: grid;
     grid-template-rows: auto auto minmax(0, 1fr) auto;
     min-height: 0;
-    max-height: 630px;
   }
 
   .weekdays, .date-grid {
-    grid-template-columns: repeat(7, var(--date-column-width));
+    grid-template-columns: repeat(7, minmax(0, var(--date-column-width)));
     justify-content: space-between;
   }
 
@@ -730,7 +729,7 @@ h1 {
   }
 
   .date-number {
-    width: clamp(24px, calc(100cqh - var(--date-dot-size) - var(--date-dot-gap)), var(--date-column-width));
+    width: clamp(24px, min(calc(100cqh - var(--date-dot-size) - var(--date-dot-gap)), 100cqw), var(--date-column-width));
     flex: none;
   }
 
@@ -789,9 +788,11 @@ h1 {
   @media (height < 480px) {
     #workspace { overflow: auto; }
     .calendar-page, .list-page { height: auto; }
-    .calendar-layout { align-items: start; }
+    .calendar-layout { position: relative; align-items: start; }
+    .month-card { grid-column: 1; }
+    .agenda { position: absolute; grid-column: 2; grid-row: 1; inset: 0; }
     .date-grid { grid-auto-rows: 44px; }
-    .holiday-results { overflow: visible; }
+    .list-results { overflow: visible; }
     .empty-state { padding-block: 20px; }
   }
 }
