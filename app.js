@@ -91,6 +91,8 @@ const dateTooltipIcon = document.querySelector("#date-tooltip-icon");
 const dateTooltipName = document.querySelector("#date-tooltip-name");
 const dateTooltipCategory = document.querySelector("#date-tooltip-category");
 const dateTooltipDate = document.querySelector("#date-tooltip-date");
+const calendarLegend = document.querySelector(".legend");
+const tooltipLegendGap = 8;
 const searchInput = document.querySelector("#holiday-search");
 const searchShortcut = document.querySelector("#search-shortcut");
 const clearSearch = document.querySelector(".clear-search");
@@ -184,6 +186,7 @@ function positionDateTooltip() {
   const grid = dateGrid.getBoundingClientRect();
   const panel = dateTooltip.offsetParent.getBoundingClientRect();
   const visible = workspace.getBoundingClientRect();
+  const legendLine = calendarLegend.getBoundingClientRect().top;
 
   dateTooltip.style.maxWidth = `${grid.width}px`;
   const { width, height } = dateTooltip.getBoundingClientRect();
@@ -192,7 +195,8 @@ function positionDateTooltip() {
   const arrow = Math.min(Math.max(center - left, 16), width - 16);
   const below = marker.bottom + 9;
   const above = number.top - height - 9;
-  const opensAbove = below + height > visible.bottom && above >= visible.top;
+  const bottomLimit = Math.min(visible.bottom, legendLine - tooltipLegendGap);
+  const opensAbove = below + height > bottomLimit;
 
   dateTooltip.style.left = `${left - panel.left}px`;
   dateTooltip.style.top = `${(opensAbove ? above : below) - panel.top}px`;
